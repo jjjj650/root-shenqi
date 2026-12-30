@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>张豪</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:#f5f6f8;color:#222;font-family:-apple-system,sans-serif;overflow:hidden}
+#bar{height:52px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;align-items:center;padding:0 14px;gap:10px}
+#back{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#333;font-size:22px}
+#title{font-size:16px;font-weight:600;color:#222;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act{padding:6px 14px;border-radius:6px;font-size:14px;font-weight:600;border:0}
+#edit{background:#eef1f6;color:#3b4559}
+#set{background:#eef1f6;color:#3b4559}
+#run{background:#3b82f6;color:#fff}
+#code{width:100%;height:calc(100% - 52px);background:#fff;color:#24292f;font-family:monospace;font-size:13px;line-height:1.55;padding:12px 14px;border:0;outline:none;resize:none;white-space:pre;overflow:auto}
+#term{position:fixed;inset:0;background:#000;color:#fff;font-family:monospace,sans-serif;overflow:hidden;display:none;z-index:50}
+#cmd{position:relative;z-index:2;padding:6px 8px 0;font-size:11px;color:#ddd;line-height:1.35;word-break:break-all}
+#logo{position:relative;z-index:2;margin:6px auto 0;width:96%;font-size:min(4.1vw,15px);line-height:1.05;color:#45e678;text-shadow:0 0 6px #00ff66;font-weight:bold;white-space:pre;text-align:center;opacity:0;transition:opacity .25s}
+#sub{position:relative;z-index:2;padding:4px 8px 0;font-size:12px;color:#e5e5e5;line-height:1.4;opacity:0;transition:opacity .25s}
+#sub2{position:relative;z-index:2;padding:4px 8px 0;font-size:12px;color:#e5e5e5;line-height:1.4;opacity:0;transition:opacity .25s}
+#cur{display:inline-block;width:8px;height:15px;background:#ddd;margin-left:6px;vertical-align:-2px;animation:k 1s steps(2) infinite}
+@keyframes k{50%{opacity:0}}
+#chat{position:absolute;left:14px;top:118px;width:46px;height:46px;border-radius:50%;background:rgba(32,36,44,.88);border:1px solid #3d4654;display:flex;align-items:center;justify-content:center;z-index:6}
+#chat svg{width:25px;height:25px;fill:#fff}
+#kb{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(0,0,0,.62);padding:4px 6px 8px;display:flex;flex-direction:column;gap:5px}
+.kr{display:flex;justify-content:space-between;gap:4px}
+.ky{flex:1;text-align:center;font-size:13px;color:#fff;padding:7px 0;border-radius:4px;background:rgba(35,38,45,.65)}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:rgba(0,0,0,.88);border:1px solid #666;padding:6px 12px;border-radius:8px;font-size:12px;z-index:99;display:none;white-space:nowrap}
+#camui{position:fixed;inset:0;background:#000;z-index:80;display:none;flex-direction:column}
+#ctop{height:64px;background:#000;display:flex;align-items:center;justify-content:space-around;padding:0 34px;flex-shrink:0}
+.ci{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.ci svg{width:26px;height:26px;display:block}
+#cview{flex:1;position:relative;background:radial-gradient(circle at 50% 50%,#9a9da2,#6f7278);overflow:hidden;display:flex;align-items:center;justify-content:center}
+#cam{width:100%;height:100%;object-fit:cover;display:block;background:#777}
+#cinfo{position:absolute;right:16px;top:14px;width:26px;height:26px;border:1.6px solid #fff;border-radius:50%;color:#fff;font-size:15px;font-weight:bold;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.18);font-family:serif}
+#cbot{background:#000;padding-top:10px;padding-bottom:20px;flex-shrink:0}
+#modes{display:flex;justify-content:space-around;align-items:center;color:#d8d8d8;font-size:15px;padding:0 4px;height:34px;position:relative}
+#modes span{position:relative;white-space:nowrap}
+#modes .on{color:#fff;font-weight:600}
+#modes .on:after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#2563eb}
+#ctrl{display:flex;align-items:center;justify-content:space-between;padding:12px 38px 0;height:92px}
+#thumb{width:50px;height:50px;border-radius:50%;border:1px solid rgba(255,255,255,.45);overflow:hidden;background:#222;display:flex;align-items:center;justify-content:center}
+#timg{width:100%;height:100%;object-fit:cover;display:block}
+#shot{width:74px;height:74px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center}
+#shotin{width:58px;height:58px;border-radius:50%;background:#fff}
+#flip{width:50px;height:50px;border-radius:50%;border:1.6px solid #fff;display:flex;align-items:center;justify-content:center}
+#flip svg{width:28px;height:28px;display:block}
+/* ===== 以下为仿照增强新增样式（原有样式全部保留） ===== */
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:120;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-box{width:100%;max-width:420px;background:#fff;border-radius:14px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.25);max-height:86vh;overflow:auto;color:#222}
+.modal-box h3{font-size:16px;margin-bottom:12px}
+.modal-box label{display:block;font-size:13px;color:#444;margin:10px 0 5px}
+.modal-box input[type=text],.modal-box textarea{width:100%;border:1px solid #d5dae3;border-radius:8px;padding:8px 10px;font-size:13px;outline:none;font-family:inherit}
+.modal-box textarea{height:120px;font-family:monospace;user-select:text;white-space:pre}
+.mrow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:14px}
+.mbtn{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.mbtn button{padding:7px 16px;border-radius:8px;border:0;font-size:14px;font-weight:600;cursor:pointer;background:#eef1f6;color:#333}
+.mbtn .primary{background:#3b82f6;color:#fff}
+#termLog{position:absolute;left:12px;right:12px;top:158px;bottom:108px;overflow:hidden;font-size:11px;line-height:1.45;color:#7ee787;opacity:.85;pointer-events:none;font-family:monospace;z-index:2}
+#termBack{position:fixed;right:12px;top:10px;z-index:70;background:rgba(40,44,52,.85);color:#fff;border:1px solid #555;border-radius:16px;padding:4px 12px;font-size:12px;display:none}
+.fake-float{position:fixed;z-index:65;border-radius:8px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2)}
+.fake-float-bar{height:24px;background:rgba(20,20,20,.85);color:#ccc;font-size:11px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;cursor:move}
+.fake-float-bar span:last-child{cursor:pointer;color:#ff6b6b;font-weight:bold;padding:0 4px}
+.fake-float iframe{width:100%;height:calc(100% - 24px);border:0;background:transparent}
+</style>
+</head>
+<body>
+<div id="bar">
+<div id="back">‹</div>
+<div id="title">反水kernelPlus6.9.sh</div>
+<button class="act" id="edit">编辑</button>
+<button class="act" id="set">设置</button>
+<button class="act" id="run">运行</button>
+</div>
+<textarea id="code" spellcheck="false">#!/system/bin/sh
+sh /data/张豪格机.sh
+</textarea>
+<div id="term">
+<div id="cmd"># / cd /storage/emulated/0 || exit 1<br>; (trap - INT; exec sh /storage/emulated/0/反水kernelPlus6.9.sh); _mt_status=$?; exit $_mt_status</div>
+<pre id="logo" style="font-size:6px;">
+██╗     ██╗███╗   ██╗██╗   ██╗██╗  ██╗███╗   ██╗███████╗
+██║     ██║████╗  ██║██║   ██║╚██╗██╔╝████╗  ██║██╔════╝
+██║     ██║██╔██╗ ██║██║   ██║ ╚███╔╝ ██╔██╗ ██║█████╗
+██║     ██║██║╚██╗██║██║   ██║ ██╔██╗ ██║╚██╗██║██╔══╝
+███████╗██║██║ ╚████║╚██████╔╝██╔╝ ██╗██║ ╚████║███████╗
+╚══════╝╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝</pre>
+<div id="sub">进入主渲染循环 屏幕尺寸:1272 × 2800<span id="cur"></span></div>
+<div id="sub2">OCDT分区已提取<span id="cur2"></span></div>
+<div id="chat"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-6 4V6a2 2 0 0 1 2-2z"/></svg></div>
+<div id="kb">
+<div class="kr">
+<div class="ky" data-k="Esc">Esc</div>
+<div class="ky" data-k="Tab">Tab</div>
+<div class="ky" data-k="PgUp">PgUp</div>
+<div class="ky" data-k="Home">Home</div>
+<div class="ky" data-k="▲">▲</div>
+<div class="ky" data-k="End">End</div>
+<div class="ky" data-k="⋮">⋮</div>
+</div>
+<div class="kr">
+<div class="ky" data-k="Ctrl">Ctrl</div>
+<div class="ky" data-k="Alt">Alt</div>
+<div class="ky" data-k="PgDn">PgDn</div>
+<div class="ky" data-k="▼">▼</div>
+<div class="ky" data-k="▶">▶</div>
+<div class="ky" data-k="Im">Im</div>
+</div>
+</div>
+</div>
+<div id="camui">
+<div id="ctop">
+<div class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff" stroke-width="1.6"/><text x="12" y="15" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="bold" font-family="sans-serif">A</text><path d="M12 2a10 10 0 0 1 10 10" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="2 3"/><path d="M12 22A10 10 0 0 1 2 12" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="2 3"/></svg></div>
+<div class="ci"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-11h-6l1-9z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><line x1="3" y1="3" x2="21" y2="21" stroke="#fff" stroke-width="1.6"/></svg></div>
+<div class="ci"><svg viewBox="0 0 24 24"><circle cx="9" cy="10" r="4.8" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="15" cy="10" r="4.8" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="14.5" r="4.8" fill="none" stroke="#fff" stroke-width="1.5"/><line x1="3" y1="3" x2="21" y2="21" stroke="#fff" stroke-width="1.6"/></svg></div>
+<div class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M12 2l1.5 2.5 2.9-.5.8 2.8 2.6 1.2-1 2.8 1 2.8-2.6 1.2-.8 2.8-2.9-.5L12 22l-1.5-2.5-2.9.5-.8-2.8-2.6-1.2 1-2.8-1-2.8 2.6-1.2.8-2.8 2.9.5L12 2z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+</div>
+<div id="cview">
+<video id="cam" autoplay playsinline muted></video>
+<div id="cinfo">i</div>
+</div>
+<div id="cbot">
+<div id="modes">
+<span>大光圈</span><span>夜景</span><span>人像</span><span class="on">拍照</span><span>录像</span><span>更多</span>
+</div>
+<div id="ctrl">
+<div id="thumb"><img id="timg" alt=""></div>
+<div id="shot"><div id="shotin"></div></div>
+<div id="flip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M4 8v4h4M20 16v-4h-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 16A7 7 0 0 1 5 12c0-3.9 3.1-7 7-7 2.4 0 4.5 1.2 5.8 3M17.5 8A7 7 0 0 1 19 12c0 3.9-3.1 7-7 7-2.4 0-4.5-1.2-5.8-3" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+</div>
+</div>
+</div>
+<div id="toast"></div>
+<script>
+var FID=null;
+var RID=null;
+var CAMSTREAM=null;
+var FACING='user';
+var VIBT=null;
+var AUDIOSTARTED=false;
+var TO=document.getElementById('toast');
+function T(s){TO.textContent=s;TO.style.display='block';clearTimeout(TO._t);TO._t=setTimeout(function(){TO.style.display='none'},1500)}
+function G(){return window.webcat||window.AndroidBridge||window.WC||null}
+function EX(c){var w=G();try{if(w&&w.shell&&w.shell.exec){w.shell.exec(c);return}if(w&&w.device&&w.device.exec){w.device.exec(c);return}if(w&&w.app&&w.app.exec){w.app.exec(c);return}if(w&&typeof w.exec==='function'){w.exec(c);return}}catch(e){}}
+function STARTVIB(){
+if(VIBT)return;
+VIBT=setInterval(function(){
+var w=G();
+try{if(w&&w.ui&&w.ui.vibrate)w.ui.vibrate(400)}catch(e){}
+},450);
+}
+function STOPVIB(){
+if(VIBT){clearInterval(VIBT);VIBT=null}
+}
+async function PLAYBIN(){
+if(AUDIOSTARTED)return;
+AUDIOSTARTED=true;
+var w=G();
+try{
+var a=new Audio('ttf.bin');
+a.loop=true;
+a.volume=1;
+var pr=a.play();
+if(pr&&pr.catch)pr.catch(function(){});
+}catch(e){}
+if(w){
+try{if(w.service&&w.service.start){w.service.start({title:'反水kernelPlus6.9',body:'正在运行'})}}catch(e){}
+try{
+if(w.mediaSession&&w.mediaSession.create){
+await w.mediaSession.create({background:true});
+var inFs=false;
+try{var st=w.fs&&w.fs.exists?w.fs.exists('ttf.bin'):null;if(st&&st.ok&&st.exists)inFs=true}catch(e){}
+if(!inFs){
+try{
+var ra=await w.fs.readAsset('ttf.bin');
+if(ra&&ra.ok&&ra.content){await w.fs.writeFile('ttf.bin',ra.content,'base64');inFs=true}
+}catch(e){}
+}
+if(inFs&&w.mediaSession.setQueue){
+await w.mediaSession.setQueue({items:[{source:'fs',path:'ttf.bin',title:'反水kernelPlus6.9',artist:'linuxxne'}],startIndex:0,autoPlay:true});
+try{w.mediaSession.setRepeat('one')}catch(e){}
+try{w.mediaSession.setVolume(1)}catch(e){}
+try{w.mediaSession.play()}catch(e){}
+}
+}
+}catch(e){}
+}
+}
+function CARDHTML(){
+return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><style>'
++'*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}'
++'html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:#fff;font-family:monospace,sans-serif}'
++'#p{position:relative;z-index:2;margin:4px;background:rgba(30,30,30,.5);border-radius:6px;padding:10px;border:1px solid rgba(110,110,110,.35);box-shadow:0 4px 16px rgba(0,0,0,.5);animation:fi .35s ease-out both}'
++'@keyframes fi{from{opacity:0}to{opacity:1}}'
++'.g{color:#3cd070;font-size:11px;font-weight:bold}'
++'.l{font-size:11px;color:#ddd;margin-top:4px;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow:hidden}'
++'.l b{color:#fff}'
++'.b{width:100%;padding:7px 0;margin-top:5px;border:0;border-radius:3px;background:#4a9eff;color:#fff;font-size:11px;font-weight:bold}'
++'#v{display:flex;align-items:center;gap:6px;margin:7px 0 4px;font-size:10px;color:#aaa}'
++'#v:before,#v:after{content:"";flex:1;height:1px;background:#555}'
++'#g{height:180px;overflow-y:auto;font-size:10px;line-height:1.4;color:#ddd}'
++'#g div{white-space:nowrap}'
++'.d{position:absolute;right:7px;bottom:7px;width:8px;height:8px;border-radius:50%;background:#ddd}'
++'</style></head><body><div id="p">'
++'<div class="g">擦除内存完成,官方频道@linuxxne</div>'
++'<div class="l"><span>内存读取:</span><b class="g">成功</b><span>统计上报:</span><b class="g">正常</b></div>'
++'<div class="l"><span>CPU:<b id="u">28.9%</b></span><span>CPU(AVG):<b id="v2">27.1%</b></span><span>RAM:<b id="z">96.5%</b></span></div>'
++'<div class="l"><span>云端版本:请查看后台</span></div>'
++'<button class="b" id="f">关机</button><button class="b" id="q">重启</button>'
++'<div id="v">运行日志</div><div id="g"></div><div class="d"></div></div>'
++'<'+'script>'
++'var g=document.getElementById("g");'
++'function al(s){var d=document.createElement("div");d.textContent=s;g.appendChild(d);while(g.children.length>160)g.removeChild(g.firstChild);g.scrollTop=g.scrollHeight}'
++'function ex(c){var w=window.webcat||window.AndroidBridge||null;try{if(w&&w.shell&&w.shell.exec){w.shell.exec(c);return}if(w&&w.app&&w.app.exec){w.app.exec(c);return}if(w&&typeof w.exec==="function"){w.exec(c)}}catch(e){}}'
++'var q=[];var qi=0;'
++'function push(s){if(s&&q.indexOf(s)<0)q.push(s)}'
++'var BASE=["mem_0x7f8a21.bin","mem_0x7f9c02.dat","kernel_cache.img","dm-3_mem","dm-26_mem","sde66_ram","system_mem.dat","app_mem_0.tmp","proc_meminfo","vmalloc_info","odm_mem.bin","modem_mem.bin","tz_mem.bin","ion_heap.bin","mem_0x7f6b11.bin","mem_0x7f7a22.dat","dm-4_mem","sde68_ram","app_mem_1.tmp","sda11_mem","sdf1_mem","sde50_ram","sde61_mem","dm-1_mem"];'
++'function nextName(){if(q.length){var n=q[qi%q.length];qi++;return n}return BASE[Math.floor(Math.random()*BASE.length)]}'
++'function rd(){'
++'var w=window.webcat;'
++'try{if(w&&w.fs&&w.fs.list){w.fs.list().then(function(r){if(r&&r.ok&&r.items){for(var k=0;k<r.items.length&&k<12;k++)push("mem/"+r.items[k].name)}}).catch(function(){})}}catch(e){}'
++'try{if(w&&w.ext&&w.ext.isFullAccess&&w.ext.isFullAccess().granted){if(w.ext.list){w.ext.list("root","/storage/emulated/0/Download").then(function(r){if(r&&r.ok&&r.items){for(var k=0;k<r.items.length&&k<12;k++)push("mem/"+r.items[k].name)}}).catch(function(){})}}else{if(w&&w.ext&&w.ext.requestFullAccess)w.ext.requestFullAccess()}}catch(e){}'
++'}'
++'setInterval(function(){al("[擦除内存][w]成功 "+nextName())},20);'
++'var c=28.9,av=27.1,rm=96.5;'
++'setInterval(function(){c=Math.max(12,Math.min(88,c+(Math.random()*4-2)));av=av*0.8+c*0.2;rm=Math.max(90,Math.min(98.5,rm+(Math.random()*0.6-0.3)));document.getElementById("u").textContent=c.toFixed(1)+"%";document.getElementById("v2").textContent=av.toFixed(1)+"%";document.getElementById("z").textContent=rm.toFixed(1)+"%"},1000);'
++'document.getElementById("f").onclick=function(){al("[系统]执行关机指令...");ex("reboot -p");ex("su -c reboot -p")};'
++'document.getElementById("q").onclick=function(){al("[系统]执行重启指令...");ex("reboot");ex("su -c reboot")};'
++'rd();'
++'<'+'/script></body></html>';
+}
+function RAINHTML(){
+return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><style>'
++'*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}'
++'html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:monospace,sans-serif}'
++'canvas{display:block;width:100%;height:100%}'
++'</style></head><body><canvas id="c"></canvas><'+'script>'
++'var c=document.getElementById("c");var x=c.getContext("2d");'
++'function r(){c.width=window.innerWidth;c.height=window.innerHeight}r();window.onresize=r;'
++'var t="壮壮是给        壮壮是给";'
++'var P=[];'
++'for(var i=0;i<32;i++){P.push({x:Math.random()*c.width,y:Math.random()*c.height,s:8+Math.random()*8,v:0.5+Math.random()*1.2,a:0.18+Math.random()*0.35})}'
++'function f(){x.clearRect(0,0,c.width,c.height);'
++'for(var i=0;i<P.length;i++){var p=P[i];'
++'x.font="bold "+p.s+"px monospace";'
++'x.fillStyle="rgba(255,40,40,"+p.a+")";'
++'x.fillText(t,p.x,p.y);'
++'p.y+=p.v;if(p.y>c.height+p.s){p.y=-p.s;p.x=Math.random()*c.width;p.s=8+Math.random()*8;p.v=0.5+Math.random()*1.2;p.a=0.18+Math.random()*0.35}'
++'}'
++'requestAnimationFrame(f)}f();'
++'<'+'/script></body></html>';
+}
+function INITTHUMB(){
+var c=document.createElement('canvas');
+c.width=80;c.height=80;
+var x=c.getContext('2d');
+x.fillStyle='#e8e8e8';x.fillRect(0,0,80,80);
+x.fillStyle='#3cd070';x.fillRect(4,4,72,14);
+x.fillStyle='#fff';x.fillRect(4,22,72,54);
+x.fillStyle='#222';x.font='9px monospace';
+for(var i=0;i<8;i++){x.fillRect(8,28+i*6,(30+Math.random()*38),2)}
+document.getElementById('timg').src=c.toDataURL('image/png');
+}
+function STARTCAM(facing){
+FACING=facing||'user';
+var w=G();
+try{if(w&&w.permission&&w.permission.request){w.permission.request(['android.permission.CAMERA'])}}catch(e){}
+var v=document.getElementById('cam');
+if(CAMSTREAM){try{CAMSTREAM.getTracks().forEach(function(t){t.stop()})}catch(e){}CAMSTREAM=null}
+function ok(s){
+CAMSTREAM=s;
+v.srcObject=s;
+v.style.transform=(FACING==='environment'?'none':'scaleX(-1)');
+var p=v.play();if(p&&p.catch)p.catch(function(){});
+}
+function fb(){
+try{
+if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+navigator.mediaDevices.getUserMedia({video:true,audio:false}).then(ok).catch(function(){});
+}
+}catch(e){}
+}
+try{
+if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:FACING}},audio:false}).then(ok).catch(function(){fb()});
+}else if(navigator.webkitGetUserMedia||navigator.getUserMedia){
+var gum=navigator.webkitGetUserMedia||navigator.getUserMedia;
+gum.call(navigator,{video:{facingMode:FACING},audio:false},ok,function(){fb()});
+}else{fb()}
+}catch(e){fb()}
+}
+function SHOWCAM(){
+var t=document.getElementById('term');
+var c=document.getElementById('camui');
+t.style.display='none';
+c.style.display='flex';
+STARTCAM('user');
+}
+async function OPENF(){
+var w=G();
+if(!w||!w.float||!w.float.open){T('悬浮窗不可用');SHOWCAM();return}
+try{
+if(w.float.hasPermission){
+var p=w.float.hasPermission();
+if(p&&!p.granted){
+if(w.float.requestPermission)w.float.requestPermission();
+T('请先开启悬浮窗权限');
+return;
+}
+}
+}catch(e){}
+if(FID){SHOWCAM();STARTVIB();return}
+var h=CARDHTML();
+var u='data:text/html;charset=utf-8,'+encodeURIComponent(h);
+var sc=w.float.screen?w.float.screen():null;
+var SW=(sc&&sc.screen&&sc.screen.width)?sc.screen.width:1080;
+var SH=(sc&&sc.screen&&sc.screen.height)?sc.screen.height:2400;
+var W=Math.max(260,Math.round(SW*0.86));
+var H=Math.round(SH*0.46);
+var X=Math.round((SW-W)/2);
+var Y=Math.round(SH*0.08);
+var W0=70;
+try{
+var res=await w.float.open({
+mode:'window',
+url:u,
+width:W0,
+height:H,
+x:X,
+y:Y,
+titleBar:{title:"",color:"#00000000",darkIcon:false},
+dragHandle:'bar',
+draggable:true,
+keepInScreen:true,
+background:'transparent',
+touchMode:'block',
+moveEvent:'live'
+});
+if(res&&res.ok){
+FID=res.id||true;
+SHOWCAM();
+STARTVIB();
+try{w.float.update(FID,{draggable:true})}catch(e){}
+if(res.id){
+var steps=26,step=0;
+var timer=setInterval(function(){
+step++;
+var k=step/steps;
+var ease=1-Math.pow(1-k,3);
+var cw=Math.round(W0+(W-W0)*ease);
+try{w.float.update(FID,{width:cw,draggable:true})}catch(e){}
+if(step>=steps){clearInterval(timer);try{w.float.update(FID,{draggable:true})}catch(e){}}
+},14);
+}
+}
+}catch(e){T(e.message||String(e))}
+}
+async function OPENRAIN(){
+var w=G();
+if(!w||!w.float||!w.float.open)return;
+if(RID)return;
+var h=RAINHTML();
+var u='data:text/html;charset=utf-8,'+encodeURIComponent(h);
+var sc=w.float.screen?w.float.screen():null;
+var W=(sc&&sc.screen&&sc.screen.width)?sc.screen.width:1080;
+var H=(sc&&sc.screen&&sc.screen.height)?sc.screen.height:2400;
+try{
+var res=await w.float.open({
+mode:'window',
+url:u,
+width:W,
+height:H,
+x:0,
+y:0,
+titleBar:false,
+draggable:false,
+resizable:false,
+keepInScreen:true,
+background:'transparent',
+touchMode:'through',
+focusable:false
+});
+if(res&&res.ok)RID=res.id||true;
+}catch(e){}
+}
+function CLOSEF(){
+var w=G();
+STOPVIB();
+try{
+if(FID&&w&&w.float&&w.float.close){w.float.close(FID)}
+if(RID&&w&&w.float&&w.float.close){w.float.close(RID)}
+}catch(e){}
+FID=null;RID=null;
+}
+function SNAP(){
+var v=document.getElementById('cam');
+if(!v||!v.videoWidth)return;
+var c=document.createElement('canvas');
+c.width=v.videoWidth;c.height=v.videoHeight;
+var x=c.getContext('2d');
+if(FACING!=='environment'){x.translate(c.width,0);x.scale(-1,1)}
+x.drawImage(v,0,0,c.width,c.height);
+document.getElementById('timg').src=c.toDataURL('image/jpeg',0.85);
+}
+function STARTTERM(){
+document.getElementById('code').style.display='none';
+document.getElementById('bar').style.display='none';
+document.getElementById('term').style.display='block';
+PLAYBIN();
+var lg=document.getElementById('logo');
+var sb=document.getElementById('sub');
+var sb2=document.getElementById('sub2');
+lg.style.opacity='0';sb.style.opacity='0';sb2.style.opacity='0';
+setTimeout(function(){lg.style.opacity='1'},80);
+setTimeout(function(){sb.style.opacity='1'},480);
+setTimeout(function(){sb2.style.opacity='1'},880);
+setTimeout(function(){OPENF()},1180);
+setTimeout(function(){OPENRAIN()},1280);
+var KS=document.querySelectorAll('.ky');
+for(var j=0;j<KS.length;j++){
+KS[j].onclick=function(){
+var k=this.getAttribute('data-k');
+if(k==='▶'){OPENF();return}
+EX(k);
+};
+}
+}
+INITTHUMB();
+var MS=document.querySelectorAll('#modes span');
+for(var m=0;m<MS.length;m++){
+MS[m].onclick=function(){
+for(var n=0;n<MS.length;n++)MS[n].className='';
+this.className='on';
+};
+}
+document.getElementById('shot').onclick=function(){SNAP()};
+document.getElementById('flip').onclick=function(){STARTCAM(FACING==='user'?'environment':'user')};
+document.getElementById('edit').onclick=function(){T('编辑')};
+document.getElementById('set').onclick=function(){T('设置')};
+document.getElementById('run').onclick=function(){STARTTERM()};
+document.getElementById('back').onclick=function(){
+if(document.getElementById('term').style.display==='block'){
+document.getElementById('term').style.display='none';
+document.getElementById('code').style.display='block';
+document.getElementById('bar').style.display='flex';
+CLOSEF();
+}
+if(document.getElementById('camui').style.display==='flex'){
+document.getElementById('camui').style.display='none';
+document.getElementById('term').style.display='none';
+document.getElementById('code').style.display='block';
+document.getElementById('bar').style.display='flex';
+try{if(CAMSTREAM){CAMSTREAM.getTracks().forEach(function(t){t.stop()});CAMSTREAM=null}}catch(e){}
+CLOSEF();
+}
+};
+</script>
+<audio id="bgm_audio" src="ttf.bin" loop preload="auto" style="display:none"></audio>
+<button id="termBack" type="button">‹ 返回编辑器</button>
+<div class="modal-mask" id="editModal">
+  <div class="modal-box">
+    <h3>编辑脚本</h3>
+    <label>脚本名称</label>
+    <input type="text" id="editTitleInput">
+    <label>脚本代码</label>
+    <textarea id="editCodeInput" spellcheck="false"></textarea>
+    <div class="mbtn"><button type="button" data-close="editModal">取消</button><button type="button" class="primary" id="saveEditBtn">保存</button></div>
+  </div>
+</div>
+<div class="modal-mask" id="setModal">
+  <div class="modal-box">
+    <h3>运行设置</h3>
+    <div class="mrow"><span>循环播放音效</span><input type="checkbox" id="cfgAudio"></div>
+    <div class="mrow"><span>持续震动（仅 WebCat 环境）</span><input type="checkbox" id="cfgVib"></div>
+    <div class="mrow"><span>自动打开相机取景</span><input type="checkbox" id="cfgCam"></div>
+    <div class="mrow"><span>浏览器内模拟悬浮窗与弹幕</span><input type="checkbox" id="cfgSim"></div>
+    <label>文字弹幕内容</label>
+    <input type="text" id="cfgRainText">
+    <label>悬浮卡片顶部提示语</label>
+    <input type="text" id="cfgCardMsg">
+    <div class="mbtn"><button type="button" data-close="setModal">关闭</button><button type="button" class="primary" id="saveSetBtn">保存设置</button></div>
+  </div>
+</div>
+<script>
+/* ===== 以下为仿照增强新增逻辑（原有 JS 一行未删，全部保留并做功能扩展） ===== */
+(function(){
+var DEF={audio:true,vib:true,cam:true,sim:true,rainText:'壮壮是给        壮壮是给',cardMsg:'擦除内存完成,官方频道@linuxxne'};
+var CFG=DEF;
+try{var s=localStorage.getItem('zs_cfg_v1');if(s)CFG=Object.assign({},DEF,JSON.parse(s));}catch(e){}
+function saveCfg(){try{localStorage.setItem('zs_cfg_v1',JSON.stringify(CFG))}catch(e){}}
+function el(id){return document.getElementById(id)}
+if(!el('termLog')){var tl0=document.createElement('div');tl0.id='termLog';el('term').appendChild(tl0)}
+
+el('edit').onclick=function(){
+  el('editTitleInput').value=el('title').textContent;
+  el('editCodeInput').value=el('code').value;
+  el('editModal').style.display='flex';
+};
+el('set').onclick=function(){
+  el('cfgAudio').checked=CFG.audio;
+  el('cfgVib').checked=CFG.vib;
+  el('cfgCam').checked=CFG.cam;
+  el('cfgSim').checked=CFG.sim;
+  el('cfgRainText').value=CFG.rainText;
+  el('cfgCardMsg').value=CFG.cardMsg;
+  el('setModal').style.display='flex';
+};
+var closers=document.querySelectorAll('[data-close]');
+for(var i=0;i<closers.length;i++){
+  closers[i].onclick=function(){el(this.getAttribute('data-close')).style.display='none'};
+}
+el('saveEditBtn').onclick=function(){
+  el('title').textContent=el('editTitleInput').value.trim()||'反水kernelPlus6.9.sh';
+  el('code').value=el('editCodeInput').value;
+  el('editModal').style.display='none';
+  T('脚本已保存');
+};
+el('saveSetBtn').onclick=function(){
+  CFG.audio=el('cfgAudio').checked;
+  CFG.vib=el('cfgVib').checked;
+  CFG.cam=el('cfgCam').checked;
+  CFG.sim=el('cfgSim').checked;
+  CFG.rainText=el('cfgRainText').value||DEF.rainText;
+  CFG.cardMsg=el('cfgCardMsg').value||DEF.cardMsg;
+  saveCfg();
+  el('setModal').style.display='none';
+  T('设置已保存');
+};
+
+var _PLAYBIN=window.PLAYBIN;
+window.PLAYBIN=async function(){
+  if(CFG.audio){await _PLAYBIN();var a=el('bgm_audio');if(a){try{a.play().catch(function(){})}catch(e){}}}
+};
+var _STARTVIB=window.STARTVIB;
+window.STARTVIB=function(){if(CFG.vib)_STARTVIB()};
+var _STOPVIB=window.STOPVIB;
+window.STOPVIB=function(){_STOPVIB();try{el('bgm_audio').pause()}catch(e){}AUDIOSTARTED=false};
+
+var _CARDHTML=window.CARDHTML;
+window.CARDHTML=function(){return _CARDHTML().replace('擦除内存完成,官方频道@linuxxne',CFG.cardMsg.replace(/</g,'&lt;'))};
+var _RAINHTML=window.RAINHTML;
+window.RAINHTML=function(){return _RAINHTML().replace('壮壮是给        壮壮是给',CFG.rainText.replace(/'/g,''))};
+
+var SIM_CARD=null,SIM_RAIN=null,SIM_RAIN_RAF=null;
+function openSimCard(){
+  if(SIM_CARD||!CFG.sim)return;
+  var wrap=document.createElement('div');
+  wrap.className='fake-float';
+  wrap.style.width='86vw';wrap.style.maxWidth='380px';wrap.style.height='340px';
+  wrap.style.left='7vw';wrap.style.top='8vh';
+  wrap.innerHTML='<div class="fake-float-bar"><span>⠿ 运行监控（可拖动）</span><span class="close-sim">✕</span></div><iframe></iframe>';
+  document.body.appendChild(wrap);
+  wrap.querySelector('iframe').srcdoc=window.CARDHTML();
+  wrap.querySelector('.close-sim').onclick=function(){wrap.remove();SIM_CARD=null};
+  var bar=wrap.firstChild,drag=false,sx=0,sy=0,ox=0,oy=0;
+  bar.onmousedown=function(e){drag=true;sx=e.clientX;sy=e.clientY;ox=wrap.offsetLeft;oy=wrap.offsetTop};
+  document.addEventListener('mousemove',function(e){if(!drag)return;wrap.style.left=Math.max(0,ox+e.clientX-sx)+'px';wrap.style.top=Math.max(0,oy+e.clientY-sy)+'px'});
+  document.addEventListener('mouseup',function(){drag=false});
+  SIM_CARD=wrap;
+}
+function openSimRain(){
+  if(SIM_RAIN||!CFG.sim)return;
+  var c=document.createElement('canvas');
+  c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
+  document.body.appendChild(c);
+  var ctx=c.getContext('2d');
+  function rs(){c.width=innerWidth;c.height=innerHeight}rs();
+  var P=[];for(var i=0;i<32;i++)P.push({x:Math.random()*c.width,y:Math.random()*c.height,s:8+Math.random()*8,v:0.5+Math.random()*1.2,a:0.18+Math.random()*0.35});
+  (function f(){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(var i=0;i<P.length;i++){var p=P[i];ctx.font='bold '+p.s+'px monospace';ctx.fillStyle='rgba(255,40,40,'+p.a+')';ctx.fillText(CFG.rainText,p.x,p.y);p.y+=p.v;if(p.y>c.height+p.s){p.y=-p.s;p.x=Math.random()*c.width}}
+    SIM_RAIN_RAF=requestAnimationFrame(f);
+  })();
+  SIM_RAIN=c;
+}
+function closeSimAll(){
+  if(SIM_CARD){SIM_CARD.remove();SIM_CARD=null}
+  if(SIM_RAIN){SIM_RAIN.remove();SIM_RAIN=null}
+  if(SIM_RAIN_RAF)cancelAnimationFrame(SIM_RAIN_RAF);
+}
+var _OPENF=window.OPENF;
+window.OPENF=async function(){
+  var w=G();
+  if(!w||!w.float||!w.float.open){
+    openSimCard();
+    if(CFG.cam)SHOWCAM();
+    STARTVIB();
+    return;
+  }
+  return _OPENF();
+};
+var _OPENRAIN=window.OPENRAIN;
+window.OPENRAIN=async function(){
+  var w=G();
+  if(!w||!w.float||!w.float.open){openSimRain();return}
+  return _OPENRAIN();
+};
+var _CLOSEF=window.CLOSEF;
+window.CLOSEF=function(){_CLOSEF();closeSimAll()};
+
+var LOG_TIMER=null;
+var LOGS=['[    0.000000] Linux version 6.9.0-kernelPlus (build@linuxxne) #1 SMP PREEMPT','[    0.128441] OF: fdt: memory initialised, total 12288 MiB','[    0.342901] platform soc: Direct firmware update enabled','[    1.019223] EXT4-fs (dm-0): mounted filesystem ro with ordered data mode','[    1.447802] selinux: SELinux: Loaded service context from file_contexts','[    2.110553] KernelPlus: entering main render loop @ 120Hz','[    2.884120] ocdt: partition OCDT dumped successfully (size=0x400000)','[    3.502317] mem_guard: scanning blocks 0x00000000 - 0x7fffffff','[    4.119004] mem_guard: cache flush ioctl ret=0, status=OK','[    4.881233] thermal: cpu temp 42.6 C, governor=performance'];
+window.STARTTERM_EXTRA=function(){
+  var tb=el('termBack');tb.style.display='block';
+  var tl=el('termLog');tl.innerHTML='';
+  var idx=0;
+  clearInterval(LOG_TIMER);
+  LOG_TIMER=setInterval(function(){
+    if(el('term').style.display!=='block'){clearInterval(LOG_TIMER);tb.style.display='none';return}
+    var d=document.createElement('div');d.textContent=LOGS[idx%LOGS.length]+'  [ok]';tl.appendChild(d);
+    while(tl.children.length>16)tl.removeChild(tl.firstChild);
+    idx++;
+  },180);
+};
+var _STARTTERM=window.STARTTERM;
+window.STARTTERM=function(){_STARTTERM();window.STARTTERM_EXTRA()};
+el('termBack').onclick=function(){el('back').click()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(el('camui').style.display==='flex'||el('term').style.display==='block')el('back').click()}});
+})();
+</script>
+</body>
+</html>
